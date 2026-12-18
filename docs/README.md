@@ -6,8 +6,9 @@ see where things stand and why.
 
 | File | What it holds |
 | --- | --- |
-| [STATUS.md](STATUS.md) | Where the project stands now, what's next, open questions |
-| [CHANGELOG.md](CHANGELOG.md) | Dated log of what changed in the repo |
+| [PLAN.md](PLAN.md) | How the app will be built: safety rules, architecture, accessibility, CI/CD, milestones |
+| [STATUS.md](STATUS.md) | Where the project stands now, next steps, open questions |
+| [CHANGELOG.md](CHANGELOG.md) | Dated log of what was done in the repo |
 | [DECISIONS.md](DECISIONS.md) | Design and technology decisions, with the reasons behind them |
 | [notes/](notes/) | Working notes, one file per topic or session (`YYYY-MM-DD-topic.md`) |
 
