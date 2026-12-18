@@ -1,7 +1,6 @@
-# .gitignore for Crosswalk_eyes
-# The tech stack isn't chosen yet, so this covers common tooling.
-# Update it as languages, frameworks and build tools are added
-# (and note the change in docs/CHANGELOG.md).
+# .gitignore for Crosswalk_eyes (Flutter app for iOS and Android,
+# plus Python tools for training the signal model).
+# Update it as tools are added, and note the change in docs/CHANGELOG.md.
 
 # ---- Operating system files ----
 .DS_Store
@@ -20,25 +19,93 @@ $RECYCLE.BIN/
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
+!.vscode/launch.json
 .idea/
 *.iml
+*.ipr
+*.iws
 *.swp
 *.swo
 *.sublime-workspace
-.project
-.classpath
-.settings/
+.history/
 
-# ---- Secrets and local configuration ----
+# ---- Secrets and signing (keep these out of git; use GitHub secrets) ----
 .env
 .env.*
 !.env.example
 *.pem
-*.key
+*.p8
+*.p12
+*.mobileprovision
 *.keystore
 *.jks
+**/android/key.properties
 secrets/
-local.properties
+
+# ---- Flutter / Dart ----
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+**/build/
+coverage/
+*.lcov
+**/doc/api/
+.fvm/flutter_sdk
+app.*.symbols
+app.*.map.json
+**/*.mocks.dart.bak
+
+# ---- Android ----
+**/android/.gradle/
+**/android/captures/
+**/android/local.properties
+**/android/gradlew
+**/android/gradlew.bat
+**/android/gradle/wrapper/gradle-wrapper.jar
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+**/android/**/GeneratedPluginRegistrant.java
+*.apk
+*.aab
+
+# ---- iOS / Xcode ----
+**/ios/**/*.mode1v3
+**/ios/**/*.mode2v3
+**/ios/**/*.moved-aside
+**/ios/**/*.pbxuser
+**/ios/**/*.perspectivev3
+**/ios/**/DerivedData/
+**/ios/**/Icon?
+**/ios/**/Pods/
+**/ios/**/.symlinks/
+**/ios/**/profile
+**/ios/**/xcuserdata
+**/ios/.generated/
+**/ios/Flutter/.last_build_id
+**/ios/Flutter/App.framework
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/app.flx
+**/ios/Flutter/app.zip
+**/ios/Flutter/flutter_assets/
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/ServiceDefinitions.json
+**/ios/Runner/GeneratedPluginRegistrant.*
+*.ipa
+*.dSYM.zip
+
+# ---- Fastlane (release automation) ----
+**/fastlane/report.xml
+**/fastlane/Preview.html
+**/fastlane/screenshots/
+**/fastlane/test_output/
 
 # ---- Logs and temporary files ----
 *.log
@@ -48,14 +115,13 @@ temp/
 *.tmp
 *.bak
 
-# ---- Python ----
+# ---- Python (model training tools) ----
 __pycache__/
 *.py[cod]
 *.egg-info/
 .eggs/
 .venv/
 venv/
-env/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
@@ -63,38 +129,12 @@ env/
 .coverage
 htmlcov/
 
-# ---- Node / JavaScript ----
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-.npm/
-.yarn/cache/
-
-# ---- Generic build output ----
-build/
-dist/
-out/
-coverage/
-
-# ---- Android / Gradle ----
-.gradle/
-captures/
-*.apk
-*.aab
-
-# ---- iOS / Xcode ----
-DerivedData/
-xcuserdata/
-*.xcuserstate
-Pods/
-
-# ---- Machine learning artifacts ----
-# Large datasets, recordings and model weights stay out of git.
-# Track a small sample or a download script instead.
-data/raw/
+# ---- Machine learning data and weights ----
+# Datasets, recordings and training checkpoints stay out of git.
+# The exported model the app ships with lives in assets/models/ and IS tracked.
+data/
 datasets/
+recordings/
 runs/
 checkpoints/
 wandb/
@@ -102,5 +142,6 @@ wandb/
 *.pt
 *.pth
 *.onnx
-*.tflite
 *.h5
+*.tflite
+!assets/models/*.tflite
