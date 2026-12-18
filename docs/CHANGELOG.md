@@ -4,6 +4,15 @@ Newest entries first.
 
 ## 2026-12-18
 
+- Put the fine-tuned model in the app (`assets/models/ped_signal.tflite`).
+  On 23 set-aside New York photos: mAP@0.5 0.31 (was 0.002); finds 61% of
+  40 to 80 px signals and 77% of larger ones; never read a hand as walk.
+- Crops are now 60% and 30% of the frame's width (were 100% and 50%), so
+  signals across the street look about twice as big to the model.
+- Slow-phone mode: if frames average over 0.9 s, the app looks at one crop;
+  the tracker's hold times stretch to 1.5 frame gaps.
+- Added `training/real/`: tile maker for Traffic Lights of New York and a
+  test that reports what share of signals is found by size.
 - Added the trained-model detector: YOLOv8n in TensorFlow Lite, run on two
   crops per frame (whole frame and centre half), with box decoding and
   non-maximum suppression in Dart. Falls back to the colour detector if the

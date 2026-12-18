@@ -19,8 +19,8 @@ class ModelConfig {
     this.reportThreshold = 0.35,
     this.conflictThreshold = 0.5,
     this.iouThreshold = 0.45,
-    this.cropFractions = const [1.0, 0.5],
-    this.slowCropFractions = const [0.5],
+    this.cropFractions = const [0.6, 0.3],
+    this.slowCropFractions = const [0.4],
     this.slowFrame = const Duration(milliseconds: 900),
   });
 
@@ -40,8 +40,11 @@ class ModelConfig {
   final double iouThreshold;
 
   /// Square crops looked at in every frame, as fractions of the frame's
-  /// short side. 1.0 sees the whole width; 0.5 zooms into the middle,
-  /// which helps with signals across a wide street.
+  /// short side, centred. The model only finds signals reliably when they
+  /// are about 40 pixels tall or more in its 640 input, and a signal across
+  /// the street is only about 35 pixels tall in a 2x-zoomed 1080-wide frame.
+  /// 0.6 keeps that size (a moderately wide view); 0.3 doubles it, at the
+  /// cost of a narrow view that needs the phone pointed at the signal.
   final List<double> cropFractions;
 
   /// Crops used instead of [cropFractions] when frames take longer than

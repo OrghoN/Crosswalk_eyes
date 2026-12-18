@@ -42,3 +42,14 @@ python reference_decode.py best_float32.tflite photo.jpg
 ```
 
 Compare the printed boxes with `yolo predict model=best.pt source=photo.jpg`.
+
+## Real photos
+
+`real/make_tlony_tiles.py` cuts Traffic Lights of New York photos into
+640 x 640 tiles around each pedestrian signal; `real/recall_by_size.py`
+reports what share of signals a model finds, split by size.
+
+```
+python real/make_tlony_tiles.py TLONY_DIR tiles --per-signal 6 --seed 1
+python real/recall_by_size.py best.pt tiles --conf 0.35
+```

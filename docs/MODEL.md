@@ -34,30 +34,62 @@ after several confident frames in a row.
    scores matched the original PyTorch model's to within about 1 pixel and
    0.02.
 3. **Fine-tune for distance:** the original model only finds a signal when
-   it is roughly 60 to 100 pixels tall in the model's input, which at 1x zoom
-   means standing a few metres away. A signal across a 20 m street is about
-   17 pixels tall in a 1080-pixel-wide frame. So the model is being
-   fine-tuned on 4,000 computer-drawn scenes (`training/synth/`): US-style
-   signal faces in several layouts and styles, mostly 7 to 60 pixels tall,
-   pasted into street photos from the PASCAL VOC 2007 dataset, with car
-   lights, lamps and signs as distractors, blur, noise, night and dusk.
+   it is roughly 60 to 100 pixels tall in the model's input. A signal across
+   a 20 m street is about 17 pixels tall in a 1080-pixel-wide frame at 1x
+   zoom. So the model was first fine-tuned for 5 rounds on 4,000
+   computer-drawn scenes (`training/synth/`): US-style signal faces, mostly 7
+   to 60 pixels tall, pasted into PASCAL VOC 2007 photos with car lights,
+   lamps and signs as distractors, blur, noise, night and dusk.
+4. **Fine-tune on real photos:** then 12 rounds on a mix of 2,200 drawn
+   scenes and 1,327 tiles cut from the 128 training photos of
+   [Traffic Lights of New York](https://huggingface.co/datasets/mehmetkeremturkcan/traffic-lights-of-new-york)
+   (MIT license; photos from Unsplash), each shown twice
+   (`training/real/make_tlony_tiles.py`). Tiles are 640 x 640 squares around
+   each signal at random scales, so the signal is 10 to 120 pixels tall,
+   plus tiles with no pedestrian signal.
 
 ## How well it works
 
-| Test | Original model | Fine-tuned |
-| --- | --- | --- |
-| Drawn far-away signals, mAP@0.5 (600 images, not trained on) | 0.13 | 0.67 after 1 of 15 rounds; final number to come |
+Tested on 313 tiles cut from TLoNY's 23 validation photos, which were never
+used in training (427 signals: 265 hand, 162 walk).
 
-These numbers are on computer-drawn signals, so they show the model learned
-small signals, not how it does on real streets. **Real-world accuracy is
-unknown until field testing.** The "Show detection boxes" setting draws what
-the model sees, to help with that.
+| Model | mAP@0.5 |
+| --- | --- |
+| Original (close-up photos only) | 0.002 |
+| After drawn signals only | 0.004 |
+| After drawn and real photos (in the app) | 0.31 |
+
+The app's model, counting a signal as found when the right symbol is boxed
+at a score of 0.35 or more (the app's threshold):
+
+| Signal height in the model's 640 input | Found |
+| --- | --- |
+| under 20 px | 2% (4 of 187) |
+| 20 to 40 px | 30% (35 of 118) |
+| 40 to 80 px | 61% (56 of 92) |
+| 80 px or more | 77% (23 of 30) |
+
+- It never read a hand as walk in this test; it mixed the two up once in 427.
+- It drew 30 boxes where no signal was labelled. Some of those are real
+  signals the dataset marks as "unclear", so the true false alarm rate is
+  lower; 2 of the 73 tiles with no pedestrian signal got a false box.
+- Run the test with `training/real/recall_by_size.py`.
+
+What this means at the curb: the app zooms 2x and looks at two centred
+crops (60% and 30% of the frame's width). A signal across a 20 m street then
+lands at about 35 and 70 pixels, in the 30% to 61% range above per frame.
+The tracker needs 4 walk frames in a row before it says walk, so it will
+often be slow to say walk, or not say it, rather than say it wrongly.
+
+**Real-world accuracy on your own streets is still unknown.** 23 test photos
+from one city is a small test. The "Show detection boxes" setting draws what
+the model sees, to help field testing.
 
 ## Known limits
 
 - Trained only on US-style signals.
-- No real photos of distant signals yet; drawn signals look cleaner than
-  real ones.
+- Only 128 real training photos, all from New York. It needs a few
+  thousand real photos, from where a pedestrian stands, to be dependable.
 - Glare, rain, night and signals partly hidden by poles or trees are likely
   weak spots.
 - It does not read countdown numbers and does not judge traffic. Turning
