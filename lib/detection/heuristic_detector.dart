@@ -55,11 +55,7 @@ const int _white = 2;
 const int _dark = 3;
 
 class _Blob {
-  _Blob(this.kind, this.x, this.y)
-      : minX = x,
-        maxX = x,
-        minY = y,
-        maxY = y;
+  _Blob(this.kind, this.x, this.y) : minX = x, maxX = x, minY = y, maxY = y;
 
   final int kind;
   final int x;
@@ -197,8 +193,9 @@ class HeuristicDetector implements SignalDetector {
     final aspect = bw / bh;
     if (aspect < config.minAspect || aspect > config.maxAspect) return null;
     final fill = blob.count / (bw * bh);
-    final maxFill =
-        blob.kind == _white ? config.maxWhiteFill : config.maxOrangeFill;
+    final maxFill = blob.kind == _white
+        ? config.maxWhiteFill
+        : config.maxOrangeFill;
     if (fill < config.minFill || fill > maxFill) return null;
 
     // Look at a ring around the blob: a real signal sits in a dark housing.
@@ -211,7 +208,8 @@ class HeuristicDetector implements SignalDetector {
     var dark = 0;
     for (var y = y0; y <= y1; y++) {
       for (var x = x0; x <= x1; x++) {
-        final inside = x >= blob.minX &&
+        final inside =
+            x >= blob.minX &&
             x <= blob.maxX &&
             y >= blob.minY &&
             y <= blob.maxY;
@@ -222,8 +220,9 @@ class HeuristicDetector implements SignalDetector {
     }
     if (ring == 0) return null;
     final darkShare = dark / ring;
-    final minDark =
-        blob.kind == _white ? config.minWalkDarkRing : config.minHandDarkRing;
+    final minDark = blob.kind == _white
+        ? config.minWalkDarkRing
+        : config.minHandDarkRing;
     if (darkShare < minDark) return null;
 
     final confidence = 0.5 + 0.5 * (darkShare - minDark) / (1 - minDark);

@@ -64,7 +64,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    widget.feedback.screenReaderOn = MediaQuery.of(context).accessibleNavigation;
+    widget.feedback.screenReaderOn = MediaQuery.of(context)
+        .accessibleNavigation;
   }
 
   @override
@@ -164,11 +165,14 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       bytesPerPixel: [for (final p in image.planes) p.bytesPerPixel ?? 1],
       rotationDegrees: _rotation,
     );
-    detectInBackground(raw).then((detection) {
-      _controller.onDetection(detection);
-    }).catchError((Object _) {
-      // A bad frame is treated as "nothing seen".
-    }).whenComplete(() => _busy = false);
+    detectInBackground(raw)
+        .then((detection) {
+          _controller.onDetection(detection);
+        })
+        .catchError((Object _) {
+          // A bad frame is treated as "nothing seen".
+        })
+        .whenComplete(() => _busy = false);
   }
 
   void _stopSources() {
@@ -307,9 +311,7 @@ class _Banner extends StatelessWidget {
         demo
             ? 'Demo mode: the signal is simulated.'
             : 'Prototype: always check traffic yourself.',
-        style: Theme.of(context)
-            .textTheme
-            .titleMedium
+        style: Theme.of(context).textTheme.titleMedium
             ?.copyWith(color: Colors.white),
       ),
     );

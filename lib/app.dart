@@ -35,9 +35,7 @@ class CrosswalkEyesApp extends StatelessWidget {
                 feedback: feedback,
                 onShowIntro: () => settings.onboardingDone = false,
               )
-            : OnboardingScreen(
-                onDone: () => settings.onboardingDone = true,
-              ),
+            : OnboardingScreen(onDone: () => settings.onboardingDone = true),
       ),
     );
   }

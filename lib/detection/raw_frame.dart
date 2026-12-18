@@ -73,10 +73,10 @@ int _pixel(RawFrame f, int x, int y) {
       final yy = f.planes[0][y * f.bytesPerRow[0] + x];
       final uvx = x >> 1;
       final uvy = y >> 1;
-      final u = f.planes[1][uvy * f.bytesPerRow[1] + uvx * f.bytesPerPixel[1]] -
-          128;
-      final v = f.planes[2][uvy * f.bytesPerRow[2] + uvx * f.bytesPerPixel[2]] -
-          128;
+      final u =
+          f.planes[1][uvy * f.bytesPerRow[1] + uvx * f.bytesPerPixel[1]] - 128;
+      final v =
+          f.planes[2][uvy * f.bytesPerRow[2] + uvx * f.bytesPerPixel[2]] - 128;
       final r = _byte(yy + 1.402 * v);
       final g = _byte(yy - 0.344136 * u - 0.714136 * v);
       final b = _byte(yy + 1.772 * u);

@@ -3,7 +3,7 @@ import 'dart:typed_data';
 /// A small, upright RGB image: 3 bytes per pixel, rows top to bottom.
 class RgbFrame {
   RgbFrame(this.width, this.height, this.rgb)
-      : assert(rgb.length == width * height * 3);
+    : assert(rgb.length == width * height * 3);
 
   /// A frame filled with one colour.
   factory RgbFrame.filled(int width, int height, int r, int g, int b) {

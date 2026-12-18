@@ -19,8 +19,7 @@ class StatusPanel extends StatelessWidget {
       SignalState.dontWalk => (const Color(0xFFB34700), Colors.white),
       SignalState.flashingDontWalk => (const Color(0xFFFFC107), Colors.black),
       SignalState.searching ||
-      SignalState.unknown =>
-        (const Color(0xFF303030), Colors.white),
+      SignalState.unknown => (const Color(0xFF303030), Colors.white),
     };
     final text = running ? Messages.label(state) : 'Paused';
     return Semantics(
@@ -35,10 +34,8 @@ class StatusPanel extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                color: foreground,
-                fontWeight: FontWeight.bold,
-              ),
+          style: Theme.of(context).textTheme.displaySmall
+              ?.copyWith(color: foreground, fontWeight: FontWeight.bold),
         ),
       ),
     );

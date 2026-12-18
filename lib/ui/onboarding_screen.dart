@@ -11,16 +11,13 @@ class OnboardingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     Widget heading(String s) => Padding(
-          padding: const EdgeInsets.only(top: 24, bottom: 8),
-          child: Semantics(
-            header: true,
-            child: Text(s, style: text.titleLarge),
-          ),
-        );
+      padding: const EdgeInsets.only(top: 24, bottom: 8),
+      child: Semantics(header: true, child: Text(s, style: text.titleLarge)),
+    );
     Widget para(String s) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Text(s, style: text.bodyLarge),
-        );
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(s, style: text.bodyLarge),
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Welcome to Crosswalk Eyes')),

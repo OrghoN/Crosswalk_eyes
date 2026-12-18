@@ -27,8 +27,14 @@ class DemoSignal {
     return lit ? _hand : const Detection.none();
   }
 
-  static const Detection _hand =
-      Detection(FrameObservation.hand, confidence: 1, centerX: 0.5);
-  static const Detection _walk =
-      Detection(FrameObservation.walk, confidence: 1, centerX: 0.5);
+  static const Detection _hand = Detection(
+    FrameObservation.hand,
+    confidence: 1,
+    centerX: 0.5,
+  );
+  static const Detection _walk = Detection(
+    FrameObservation.walk,
+    confidence: 1,
+    centerX: 0.5,
+  );
 }

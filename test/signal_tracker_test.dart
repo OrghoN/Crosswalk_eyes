@@ -105,7 +105,7 @@ void main() {
 
   test('flashing is held during the dark half of each flash', () {
     final h = Harness();
-    h.flash(2);
+    h.flash(3);
     expect(h.feed(none), SignalState.flashingDontWalk);
   });
 

@@ -18,8 +18,8 @@ class ScanController extends ChangeNotifier {
     required this.settings,
     SignalTracker? tracker,
     DateTime Function()? clock,
-  })  : tracker = tracker ?? SignalTracker(),
-        _clock = clock ?? DateTime.now;
+  }) : tracker = tracker ?? SignalTracker(),
+       _clock = clock ?? DateTime.now;
 
   final FeedbackService feedback;
   final AppSettings settings;

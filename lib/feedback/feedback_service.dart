@@ -30,13 +30,10 @@ class DeviceFeedbackService extends FeedbackService {
       await _tts.awaitSpeakCompletion(false);
       if (Platform.isIOS) {
         // Lower other audio while speaking instead of stopping it.
-        await _tts.setIosAudioCategory(
-          IosTextToSpeechAudioCategory.playback,
-          [
-            IosTextToSpeechAudioCategoryOptions.mixWithOthers,
-            IosTextToSpeechAudioCategoryOptions.duckOthers,
-          ],
-        );
+        await _tts.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, [
+          IosTextToSpeechAudioCategoryOptions.mixWithOthers,
+          IosTextToSpeechAudioCategoryOptions.duckOthers,
+        ]);
       }
     } catch (_) {
       // Speech still works with the default audio settings.

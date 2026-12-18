@@ -34,15 +34,19 @@ class SettingsScreen extends StatelessWidget {
             ),
             SwitchListTile(
               title: const Text('Aiming hints'),
-              subtitle: const Text('Say when the signal is to your left or '
-                  'right'),
+              subtitle: const Text(
+                'Say when the signal is to your left or '
+                'right',
+              ),
               value: settings.aimHints,
               onChanged: (v) => settings.aimHints = v,
             ),
             SwitchListTile(
               title: const Text('Demo mode'),
-              subtitle: const Text('Use a simulated signal instead of the '
-                  'camera'),
+              subtitle: const Text(
+                'Use a simulated signal instead of the '
+                'camera',
+              ),
               value: settings.demoMode,
               onChanged: (v) => settings.demoMode = v,
             ),

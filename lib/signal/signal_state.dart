@@ -43,10 +43,10 @@ class Detection {
   });
 
   const Detection.none()
-      : observation = FrameObservation.none,
-        confidence = 0,
-        centerX = null,
-        centerY = null;
+    : observation = FrameObservation.none,
+      confidence = 0,
+      centerX = null,
+      centerY = null;
 
   final FrameObservation observation;
 

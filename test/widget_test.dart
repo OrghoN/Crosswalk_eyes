@@ -17,19 +17,20 @@ Future<void> expectAccessible(WidgetTester tester) async {
 }
 
 Widget wrap(Widget child) => MaterialApp(
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.amber,
-          brightness: Brightness.dark,
-        ),
-      ),
-      home: child,
-    );
+  theme: ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: Colors.amber,
+      brightness: Brightness.dark,
+    ),
+  ),
+  home: child,
+);
 
 void main() {
-  testWidgets('introduction screen meets accessibility guidelines',
-      (tester) async {
+  testWidgets('introduction screen meets accessibility guidelines', (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
     var done = false;
     await tester.pumpWidget(wrap(OnboardingScreen(onDone: () => done = true)));
@@ -39,8 +40,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('settings screen meets accessibility guidelines',
-      (tester) async {
+  testWidgets('settings screen meets accessibility guidelines', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final settings = await AppSettings.load();
     final semantics = tester.ensureSemantics();
@@ -55,8 +55,9 @@ void main() {
   });
 
   for (final state in SignalState.values) {
-    testWidgets('status panel for $state is readable and labelled',
-        (tester) async {
+    testWidgets('status panel for $state is readable and labelled', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
         wrap(Scaffold(body: StatusPanel(state: state, running: true))),
