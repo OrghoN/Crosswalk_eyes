@@ -4,6 +4,27 @@ Newest entries first.
 
 ## 2026-12-18
 
+- Added the trained-model detector: YOLOv8n in TensorFlow Lite, run on two
+  crops per frame (whole frame and centre half), with box decoding and
+  non-maximum suppression in Dart. Falls back to the colour detector if the
+  model can't load.
+- Added camera zoom (1x, 2x, 3x; default 2x), a "Use the trained model"
+  switch and a "Show detection boxes" overlay for field testing.
+- Added `training/`: a reference decoder in Python and a generator for
+  computer-drawn US signals pasted into street photos, used to retrain the
+  model for far-away signals.
+- Added `docs/MODEL.md` (where the model came from, how it was converted and
+  tested, and its limits).
+- CI: Android release builds skip lint (it crashed on a camera plugin file),
+  keep TensorFlow Lite classes from R8 shrinking and allow
+  tflite_flutter's mixed JVM targets. Raised the Dart SDK floor to 3.8 so
+  the formatter's style matches CI.
+- Added the Flutter app prototype: scan screen, speech and vibration
+  feedback, VoiceOver and TalkBack support, onboarding, settings, the signal
+  state machine and unit tests, plus GitHub Actions CI.
+
+## 2026-12-18 (earlier)
+
 - Added `docs/PLAN.md`: the plan for a Flutter app (iOS and Android) that
   reads US pedestrian signals with the camera and gives speech and haptic
   feedback, with VoiceOver and TalkBack support and GitHub Actions CI/CD.
