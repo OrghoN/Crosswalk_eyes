@@ -1,0 +1,106 @@
+# .gitignore for Crosswalk_eyes
+# The tech stack isn't chosen yet, so this covers common tooling.
+# Update it as languages, frameworks and build tools are added
+# (and note the change in docs/CHANGELOG.md).
+
+# ---- Operating system files ----
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*~
+.directory
+.Trash-*
+
+# ---- Editors and IDEs ----
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.iml
+*.swp
+*.swo
+*.sublime-workspace
+.project
+.classpath
+.settings/
+
+# ---- Secrets and local configuration ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+secrets/
+local.properties
+
+# ---- Logs and temporary files ----
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.bak
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# ---- Node / JavaScript ----
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+.yarn/cache/
+
+# ---- Generic build output ----
+build/
+dist/
+out/
+coverage/
+
+# ---- Android / Gradle ----
+.gradle/
+captures/
+*.apk
+*.aab
+
+# ---- iOS / Xcode ----
+DerivedData/
+xcuserdata/
+*.xcuserstate
+Pods/
+
+# ---- Machine learning artifacts ----
+# Large datasets, recordings and model weights stay out of git.
+# Track a small sample or a download script instead.
+data/raw/
+datasets/
+runs/
+checkpoints/
+wandb/
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.h5
