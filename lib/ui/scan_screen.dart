@@ -359,7 +359,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                 DetectionOverlay(
                   detection: _lastDetection,
                   cropFractions: _usingModel
-                      ? _model!.config.cropFractions
+                      ? _model!.cropFractionsInUse
                       : const [],
                 ),
             ],

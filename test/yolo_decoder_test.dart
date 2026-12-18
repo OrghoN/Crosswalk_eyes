@@ -103,4 +103,40 @@ void main() {
       expect(d.observation, FrameObservation.hand);
     });
   });
+
+  group('CropScheduler', () {
+    test('uses every crop while frames are quick', () {
+      final s = CropScheduler(const ModelConfig());
+      for (var i = 0; i < 20; i++) {
+        s.record(300, 2);
+      }
+      expect(s.slowMode, isFalse);
+      expect(s.fractions, const [1.0, 0.5]);
+    });
+
+    test('drops to the zoomed crop when frames are slow, and stays', () {
+      final s = CropScheduler(const ModelConfig());
+      s.record(5000, 2); // start-up frames don't count
+      s.record(5000, 2);
+      expect(s.slowMode, isFalse);
+      for (var i = 0; i < 5; i++) {
+        s.record(1500, 2);
+      }
+      expect(s.slowMode, isTrue);
+      expect(s.fractions, const [0.5]);
+      for (var i = 0; i < 20; i++) {
+        s.record(200, 1);
+      }
+      expect(s.fractions, const [0.5]);
+    });
+
+    test('one slow frame alone does not switch', () {
+      final s = CropScheduler(const ModelConfig());
+      for (var i = 0; i < 5; i++) {
+        s.record(300, 2);
+      }
+      s.record(2000, 2);
+      expect(s.slowMode, isFalse);
+    });
+  });
 }

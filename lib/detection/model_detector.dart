@@ -20,6 +20,8 @@ class ModelConfig {
     this.conflictThreshold = 0.5,
     this.iouThreshold = 0.45,
     this.cropFractions = const [1.0, 0.5],
+    this.slowCropFractions = const [0.5],
+    this.slowFrame = const Duration(milliseconds: 900),
   });
 
   final int inputSize;
@@ -41,6 +43,15 @@ class ModelConfig {
   /// short side. 1.0 sees the whole width; 0.5 zooms into the middle,
   /// which helps with signals across a wide street.
   final List<double> cropFractions;
+
+  /// Crops used instead of [cropFractions] when frames take longer than
+  /// [slowFrame] on average, as on older or budget phones. The zoomed crop
+  /// is kept because signals across the street are the ones that matter.
+  final List<double> slowCropFractions;
+
+  /// Average time per frame above which the detector switches to
+  /// [slowCropFractions].
+  final Duration slowFrame;
 }
 
 /// Runs the trained model on camera frames.
@@ -71,23 +82,81 @@ class ModelDetector {
     return ModelDetector._(interpreter, config);
   }
 
-  Future<Detection> detect(RawFrame frame) {
+  /// Picks the crops for each frame from how long frames take.
+  late final CropScheduler scheduler = CropScheduler(config);
+
+  /// The crops looked at in each frame right now.
+  List<double> get cropFractionsInUse => scheduler.fractions;
+
+  Future<Detection> detect(RawFrame frame) async {
     final address = _interpreter.address;
     final config = this.config;
-    return Isolate.run(() => runModelOnFrame(address, frame, config));
+    final fractions = scheduler.fractions;
+    final watch = Stopwatch()..start();
+    final result = await Isolate.run(
+      () => runModelOnFrame(address, frame, config, cropFractions: fractions),
+    );
+    scheduler.record(watch.elapsedMicroseconds / 1000, fractions.length);
+    return result;
   }
 
   void close() => _interpreter.close();
 }
 
+/// Switches to fewer crops per frame when the phone is too slow for all of
+/// them.
+///
+/// Older or budget phones can take a second or more to run the model on
+/// every crop. Rather than answer slowly, the app then looks only at
+/// [ModelConfig.slowCropFractions]. Once slow mode starts it stays on for the
+/// session, so the crops don't flip back and forth.
+class CropScheduler {
+  CropScheduler(this.config);
+
+  final ModelConfig config;
+
+  /// Frames ignored at the start while the model warms up.
+  static const int warmUpFrames = 2;
+
+  int _seen = 0;
+  double? _averageMs;
+  bool _slow = false;
+
+  /// Smoothed estimate of how long a frame with every crop takes, in
+  /// milliseconds. Null until the first frame.
+  double? get averageFullFrameMs => _averageMs;
+
+  /// True once frames have been too slow for every crop.
+  bool get slowMode => _slow;
+
+  /// The crops to use for the next frame.
+  List<double> get fractions =>
+      _slow ? config.slowCropFractions : config.cropFractions;
+
+  /// Records a frame that took [ms] milliseconds for [crops] crops.
+  void record(double ms, int crops) {
+    if (crops <= 0) return;
+    // The first frames include start-up work, so they don't count.
+    if (_seen++ < warmUpFrames) return;
+    final full = ms * config.cropFractions.length / crops;
+    _averageMs = _averageMs == null ? full : _averageMs! * 0.7 + full * 0.3;
+    if (!_slow && _averageMs! > config.slowFrame.inMilliseconds) _slow = true;
+  }
+}
+
 /// Runs every crop of [frame] through the interpreter at [address] and
 /// merges the results into one [Detection]. Runs on a background isolate.
-Detection runModelOnFrame(int address, RawFrame frame, ModelConfig config) {
+Detection runModelOnFrame(
+  int address,
+  RawFrame frame,
+  ModelConfig config, {
+  List<double>? cropFractions,
+}) {
   final interpreter = Interpreter.fromAddress(address, allocated: true);
   final (uw, uh) = uprightSize(frame);
   final found = <LabelledBox>[];
 
-  for (final fraction in config.cropFractions) {
+  for (final fraction in cropFractions ?? config.cropFractions) {
     final crop = fraction >= 1.0
         ? Crop.centreSquare(uw, uh)
         : Crop.centreSquare(uw, uh, fraction: fraction);

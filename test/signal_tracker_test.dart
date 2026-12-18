@@ -10,13 +10,17 @@ const conflict = Detection(FrameObservation.conflict, confidence: 0.9);
 
 /// Feeds detections 200 ms apart (5 frames per second) and records states.
 class Harness {
+  Harness({this.gap = const Duration(milliseconds: 200)});
+
+  /// Time between frames.
+  final Duration gap;
   final tracker = SignalTracker();
   DateTime now = DateTime(2026, 1, 1, 12);
 
   SignalState feed(Detection d, [int times = 1]) {
     late SignalState state;
     for (var i = 0; i < times; i++) {
-      now = now.add(const Duration(milliseconds: 200));
+      now = now.add(gap);
       state = tracker.update(d, now);
     }
     return state;
@@ -130,5 +134,40 @@ void main() {
     final h = Harness();
     h.feed(const Detection(FrameObservation.hand, confidence: 1, centerX: 0.1));
     expect(h.tracker.targetX, closeTo(0.1, 1e-9));
+  });
+
+  group('on a slow phone (1.2 s per frame)', () {
+    Harness slow() => Harness(gap: const Duration(milliseconds: 1200));
+
+    test('one missed frame does not drop walk', () {
+      final h = slow();
+      expect(h.feed(walk, 4), SignalState.walk);
+      expect(h.feed(none), SignalState.walk);
+    });
+
+    test('two missed frames do drop walk', () {
+      final h = slow();
+      h.feed(walk, 4);
+      h.feed(none);
+      expect(h.feed(none), isNot(SignalState.walk));
+    });
+
+    test('a hand still ends walk at once', () {
+      final h = slow();
+      h.feed(walk, 4);
+      expect(h.feed(hand), isNot(SignalState.walk));
+    });
+
+    test('a steady hand stays dont walk through one miss', () {
+      final h = slow();
+      expect(h.feed(hand, 3), SignalState.dontWalk);
+      expect(h.feed(none), SignalState.dontWalk);
+    });
+
+    test('the frame gap is measured', () {
+      final h = slow();
+      h.feed(none, 4);
+      expect(h.tracker.typicalFrameGap, const Duration(milliseconds: 1200));
+    });
   });
 }

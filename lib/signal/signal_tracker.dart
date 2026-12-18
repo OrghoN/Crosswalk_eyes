@@ -1,7 +1,9 @@
 import 'signal_state.dart';
 
 /// Tuning values for [SignalTracker]. The defaults assume about five frames
-/// per second.
+/// per second. On slower phones the hold times stretch to cover about one
+/// and a half frame gaps (see [SignalTracker]), so a single missed frame
+/// doesn't drop the state.
 class TrackerConfig {
   const TrackerConfig({
     this.framesToEnterWalk = 4,
@@ -89,7 +91,12 @@ class SignalTracker {
   /// Feed one frame's detection, taken at [now]. Returns the new state.
   SignalState update(Detection detection, DateTime now) {
     _history.add(_Sample(now, detection.observation, detection.confidence));
-    _history.removeWhere((s) => now.difference(s.time) > config.historyWindow);
+    // Drop samples older than the window, but keep the last few so slow
+    // phones still have enough frames to judge the frame rate.
+    while (_history.length > 5 &&
+        now.difference(_history.first.time) > config.historyWindow) {
+      _history.removeAt(0);
+    }
 
     switch (detection.observation) {
       case FrameObservation.walk:
@@ -161,7 +168,26 @@ class SignalTracker {
   }
 
   bool _within(DateTime? time, DateTime now, Duration limit) =>
-      time != null && now.difference(time) <= limit;
+      time != null && now.difference(time) <= _stretched(limit);
+
+  /// [limit], or one and a half typical frame gaps if that is longer.
+  Duration _stretched(Duration limit) {
+    final gap = typicalFrameGap;
+    if (gap == null) return limit;
+    final minimum = gap * 1.5;
+    return minimum > limit ? minimum : limit;
+  }
+
+  /// The median time between recent frames, or null with fewer than three
+  /// frames in the history window.
+  Duration? get typicalFrameGap {
+    if (_history.length < 3) return null;
+    final gaps = [
+      for (var i = 1; i < _history.length; i++)
+        _history[i].time.difference(_history[i - 1].time),
+    ]..sort();
+    return gaps[gaps.length ~/ 2];
+  }
 
   bool _lastNAre(
     FrameObservation observation,
