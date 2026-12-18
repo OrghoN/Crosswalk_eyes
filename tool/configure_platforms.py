@@ -55,6 +55,55 @@ def configure_android() -> None:
         print("Updated", manifest.relative_to(ROOT))
 
 
+PROGUARD_RULES = """# Keep TensorFlow Lite / LiteRT classes used through reflection and JNI.
+-keep class org.tensorflow.lite.** { *; }
+-dontwarn org.tensorflow.lite.**
+-keep class com.google.ai.edge.litert.** { *; }
+-dontwarn com.google.ai.edge.litert.**
+"""
+
+
+def configure_android_gradle() -> None:
+    gradle = ROOT / "android/app/build.gradle.kts"
+    groovy = False
+    if not gradle.exists():
+        gradle = ROOT / "android/app/build.gradle"
+        groovy = True
+    if not gradle.exists():
+        print("No Android app build file, skipping", file=sys.stderr)
+        return
+    text = gradle.read_text()
+    original = text
+
+    # Android lint crashes on one of the camera plugin's Java files during
+    # release builds (a lint bug), so don't run it as part of the build.
+    if "checkReleaseBuilds" not in text:
+        lint = (
+            "    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n"
+            if not groovy
+            else "    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n"
+        )
+        text = re.sub(r"(\nandroid\s*\{\n)", r"\1" + lint.replace("\\", "\\\\"), text, count=1)
+
+    if "proguard-rules.pro" not in text:
+        line = (
+            '            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")\n'
+            if not groovy
+            else "            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'\n"
+        )
+        text = re.sub(r"(\n\s*release\s*\{\n)", r"\1" + line, text, count=1)
+
+    if text != original:
+        gradle.write_text(text)
+        print("Updated", gradle.relative_to(ROOT))
+
+    rules = ROOT / "android/app/proguard-rules.pro"
+    if not rules.exists() or "org.tensorflow.lite" not in rules.read_text():
+        existing = rules.read_text() if rules.exists() else ""
+        rules.write_text(existing + PROGUARD_RULES)
+        print("Updated", rules.relative_to(ROOT))
+
+
 def configure_ios() -> None:
     info = ROOT / "ios/Runner/Info.plist"
     if not info.exists():
@@ -82,4 +131,5 @@ def configure_ios() -> None:
 
 if __name__ == "__main__":
     configure_android()
+    configure_android_gradle()
     configure_ios()

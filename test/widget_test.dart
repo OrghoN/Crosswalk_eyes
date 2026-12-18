@@ -48,6 +48,10 @@ void main() {
       wrap(SettingsScreen(settings: settings, onShowIntro: () {})),
     );
     await expectAccessible(tester);
+    await tester.tap(find.text('3x'));
+    await tester.pump();
+    expect(settings.zoom, 3.0);
+    await tester.scrollUntilVisible(find.text('Demo mode'), 200);
     await tester.tap(find.text('Demo mode'));
     await tester.pump();
     expect(settings.demoMode, isTrue);

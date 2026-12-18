@@ -1,3 +1,7 @@
+import 'norm_box.dart';
+
+export 'norm_box.dart';
+
 /// What the app currently believes the pedestrian signal shows.
 enum SignalState {
   /// Scanning has started but no signal has been seen yet.
@@ -40,13 +44,15 @@ class Detection {
     this.confidence = 0,
     this.centerX,
     this.centerY,
+    this.boxes = const [],
   });
 
   const Detection.none()
     : observation = FrameObservation.none,
       confidence = 0,
       centerX = null,
-      centerY = null;
+      centerY = null,
+      boxes = const [];
 
   final FrameObservation observation;
 
@@ -59,7 +65,20 @@ class Detection {
   /// Vertical position of the signal in the frame, 0 (top) to 1 (bottom).
   final double? centerY;
 
+  /// Everything the detector found, for the on-screen test overlay.
+  final List<LabelledBox> boxes;
+
   @override
   String toString() =>
       'Detection($observation, confidence: ${confidence.toStringAsFixed(2)})';
+}
+
+/// One thing a detector found: which symbol, how sure, and where.
+class LabelledBox {
+  const LabelledBox(this.observation, this.score, this.box);
+
+  /// [FrameObservation.walk] or [FrameObservation.hand].
+  final FrameObservation observation;
+  final double score;
+  final NormBox box;
 }

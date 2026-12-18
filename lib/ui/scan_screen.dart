@@ -8,11 +8,14 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../detection/demo_signal.dart';
 import '../detection/frame_pipeline.dart';
+import '../detection/model_detector.dart';
 import '../detection/raw_frame.dart';
 import '../feedback/feedback_service.dart';
 import '../feedback/messages.dart';
 import '../scan/scan_controller.dart';
 import '../settings/app_settings.dart';
+import '../signal/signal_state.dart';
+import 'detection_overlay.dart';
 import 'settings_screen.dart';
 import 'status_panel.dart';
 
@@ -52,14 +55,31 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   bool _demo = false;
   bool _wantRunning = true;
 
+  ModelDetector? _model;
+  bool _modelFailed = false;
+  Detection? _lastDetection;
+  double _maxZoom = 1;
+  double _minZoom = 1;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.settings.addListener(_onSettingsChanged);
     widget.feedback.setSpeechRate(widget.settings.speechRate);
-    _start();
+    _loadModel().whenComplete(_start);
   }
+
+  Future<void> _loadModel() async {
+    try {
+      _model = await ModelDetector.load();
+    } catch (_) {
+      // Fall back to the simple colour detector; the banner says so.
+      _modelFailed = true;
+    }
+  }
+
+  bool get _usingModel => _model != null && widget.settings.useModel;
 
   @override
   void didChangeDependencies() {
@@ -74,6 +94,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     widget.settings.removeListener(_onSettingsChanged);
     _stopSources();
     _controller.dispose();
+    _model?.close();
     WakelockPlus.disable();
     super.dispose();
   }
@@ -96,6 +117,23 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     if (widget.settings.demoMode != _demo && _controller.running) {
       _stopSources();
       _start();
+    }
+    _applyZoom();
+    if (!widget.settings.showBoxes && _lastDetection != null) {
+      setState(() => _lastDetection = null);
+    } else if (mounted) {
+      setState(() {});
+    }
+  }
+
+  Future<void> _applyZoom() async {
+    final camera = _camera;
+    if (camera == null || !camera.value.isInitialized) return;
+    final zoom = widget.settings.zoom.clamp(_minZoom, _maxZoom);
+    try {
+      await camera.setZoomLevel(zoom);
+    } on CameraException {
+      // Some cameras can't zoom; carry on at 1x.
     }
   }
 
@@ -132,7 +170,9 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       _rotation = back.sensorOrientation;
       final camera = CameraController(
         back,
-        ResolutionPreset.medium,
+        // Full HD: a signal across the street is only a few dozen pixels
+        // tall, so every pixel helps.
+        ResolutionPreset.veryHigh,
         enableAudio: false,
         imageFormatGroup: Platform.isAndroid
             ? ImageFormatGroup.yuv420
@@ -140,6 +180,13 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       );
       _camera = camera;
       await camera.initialize();
+      try {
+        _minZoom = await camera.getMinZoomLevel();
+        _maxZoom = await camera.getMaxZoomLevel();
+      } on CameraException {
+        _minZoom = _maxZoom = 1;
+      }
+      await _applyZoom();
       await camera.startImageStream(_onImage);
       return true;
     } on CameraException catch (e) {
@@ -165,9 +212,16 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       bytesPerPixel: [for (final p in image.planes) p.bytesPerPixel ?? 1],
       rotationDegrees: _rotation,
     );
-    detectInBackground(raw)
+    final model = _model;
+    final Future<Detection> result = model != null && widget.settings.useModel
+        ? model.detect(raw)
+        : detectInBackground(raw);
+    result
         .then((detection) {
           _controller.onDetection(detection);
+          if (widget.settings.showBoxes && mounted) {
+            setState(() => _lastDetection = detection);
+          }
         })
         .catchError((Object _) {
           // A bad frame is treated as "nothing seen".
@@ -237,7 +291,11 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
           builder: (context, _) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Banner(demo: _demo),
+              _Banner(
+                demo: _demo,
+                simpleDetector: !_demo && (!_usingModel),
+                modelFailed: _modelFailed,
+              ),
               Expanded(child: ExcludeSemantics(child: _preview())),
               if (_cameraError != null)
                 Padding(
@@ -284,13 +342,27 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     if (camera == null || !camera.value.isInitialized) {
       return const ColoredBox(color: Colors.black);
     }
+    final width = camera.value.previewSize?.height ?? 480;
+    final height = camera.value.previewSize?.width ?? 640;
     return ClipRect(
       child: FittedBox(
         fit: BoxFit.cover,
         child: SizedBox(
-          width: camera.value.previewSize?.height ?? 480,
-          height: camera.value.previewSize?.width ?? 640,
-          child: CameraPreview(camera),
+          width: width,
+          height: height,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              CameraPreview(camera),
+              if (widget.settings.showBoxes)
+                DetectionOverlay(
+                  detection: _lastDetection,
+                  cropFractions: _usingModel
+                      ? _model!.config.cropFractions
+                      : const [],
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -298,9 +370,27 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
 }
 
 class _Banner extends StatelessWidget {
-  const _Banner({required this.demo});
+  const _Banner({
+    required this.demo,
+    required this.simpleDetector,
+    required this.modelFailed,
+  });
 
   final bool demo;
+  final bool simpleDetector;
+  final bool modelFailed;
+
+  String get _text {
+    if (demo) return 'Demo mode: the signal is simulated.';
+    if (modelFailed) {
+      return "The trained model didn't load, so a simple colour detector is "
+          'in use. Always check traffic yourself.';
+    }
+    if (simpleDetector) {
+      return 'Simple colour detector in use. Always check traffic yourself.';
+    }
+    return 'Prototype: always check traffic yourself.';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -308,9 +398,7 @@ class _Banner extends StatelessWidget {
       color: Colors.black,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Text(
-        demo
-            ? 'Demo mode: the signal is simulated.'
-            : 'Prototype: always check traffic yourself.',
+        _text,
         style: Theme.of(context).textTheme.titleMedium
             ?.copyWith(color: Colors.white),
       ),

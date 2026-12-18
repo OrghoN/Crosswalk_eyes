@@ -63,6 +63,9 @@ RgbFrame rawToRgb(RawFrame frame, {int targetLongSide = 160}) {
   return rotate(RgbFrame(sw, sh, small), frame.rotationDegrees);
 }
 
+/// Colour of the sensor pixel at ([x], [y]) as 0xRRGGBB.
+int rawPixel(RawFrame f, int x, int y) => _pixel(f, x, y);
+
 int _pixel(RawFrame f, int x, int y) {
   switch (f.format) {
     case RawFormat.bgra8888:
