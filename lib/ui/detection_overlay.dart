@@ -19,9 +19,7 @@ class DetectionOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: _OverlayPainter(detection, cropFractions),
-    );
+    return CustomPaint(painter: _OverlayPainter(detection, cropFractions));
   }
 }
 

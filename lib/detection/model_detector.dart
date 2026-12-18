@@ -59,8 +59,10 @@ class ModelDetector {
     int threads = 4,
   }) async {
     final options = InterpreterOptions()..threads = threads;
-    final interpreter =
-        await Interpreter.fromAsset(signalModelAsset, options: options);
+    final interpreter = await Interpreter.fromAsset(
+      signalModelAsset,
+      options: options,
+    );
     final input = interpreter.getInputTensor(0).shape;
     if (input.length != 4 || input[2] != config.inputSize) {
       interpreter.close();
@@ -105,13 +107,15 @@ Detection runModelOnFrame(int address, RawFrame frame, ModelConfig config) {
       scoreThreshold: config.scoreThreshold,
       iouThreshold: config.iouThreshold,
     )) {
-      found.add(LabelledBox(
-        b.cls == SignalClass.walk
-            ? FrameObservation.walk
-            : FrameObservation.hand,
-        b.score,
-        lb.toNorm(b.x1, b.y1, b.x2, b.y2, uw, uh),
-      ));
+      found.add(
+        LabelledBox(
+          b.cls == SignalClass.walk
+              ? FrameObservation.walk
+              : FrameObservation.hand,
+          b.score,
+          lb.toNorm(b.x1, b.y1, b.x2, b.y2, uw, uh),
+        ),
+      );
     }
   }
   return mergeBoxes(found, config);

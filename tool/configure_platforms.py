@@ -103,6 +103,15 @@ def configure_android_gradle() -> None:
         rules.write_text(existing + PROGUARD_RULES)
         print("Updated", rules.relative_to(ROOT))
 
+    # tflite_flutter builds its Java at JVM 11 and its Kotlin at 17, which the
+    # Kotlin plugin rejects by default. Both run fine on Android, so warn only.
+    props = ROOT / "android/gradle.properties"
+    existing = props.read_text() if props.exists() else ""
+    if "kotlin.jvm.target.validation.mode" not in existing:
+        sep = "" if existing.endswith("\n") or not existing else "\n"
+        props.write_text(existing + sep + "kotlin.jvm.target.validation.mode=warning\n")
+        print("Updated", props.relative_to(ROOT))
+
 
 def configure_ios() -> None:
     info = ROOT / "ios/Runner/Info.plist"

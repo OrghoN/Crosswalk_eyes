@@ -25,7 +25,8 @@ class NormBox {
   }
 
   @override
-  String toString() => 'NormBox(${left.toStringAsFixed(3)}, '
+  String toString() =>
+      'NormBox(${left.toStringAsFixed(3)}, '
       '${top.toStringAsFixed(3)}, ${right.toStringAsFixed(3)}, '
       '${bottom.toStringAsFixed(3)})';
 }

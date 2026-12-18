@@ -34,8 +34,10 @@ class StatusPanel extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.displaySmall
-              ?.copyWith(color: foreground, fontWeight: FontWeight.bold),
+          style: Theme.of(context).textTheme.displaySmall?.copyWith(
+            color: foreground,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );

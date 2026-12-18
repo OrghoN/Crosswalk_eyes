@@ -14,8 +14,11 @@ class Crop {
   final double height;
 
   /// A square centred on the frame, [fraction] of the frame's short side.
-  factory Crop.centreSquare(int uprightWidth, int uprightHeight,
-      {double fraction = 1.0}) {
+  factory Crop.centreSquare(
+    int uprightWidth,
+    int uprightHeight, {
+    double fraction = 1.0,
+  }) {
     final side = math.min(uprightWidth, uprightHeight) * fraction;
     return Crop(
       (uprightWidth - side) / 2,
@@ -62,8 +65,14 @@ class Letterbox {
   double toFrameY(double y) => crop.top + (y - padY) / scale;
 
   /// A box in model input pixels to a box in the upright frame, 0 to 1.
-  NormBox toNorm(double x1, double y1, double x2, double y2, int frameW,
-      int frameH) {
+  NormBox toNorm(
+    double x1,
+    double y1,
+    double x2,
+    double y2,
+    int frameW,
+    int frameH,
+  ) {
     double cx(double v) => (v / frameW).clamp(0.0, 1.0);
     double cy(double v) => (v / frameH).clamp(0.0, 1.0);
     return NormBox(
@@ -103,17 +112,17 @@ Float32List buildModelInput(RawFrame frame, Letterbox lb) {
 
   // Upright (ux, uy) -> sensor (sx, sy), as in rotate() in raw_frame.dart.
   int sensorX(int ux, int uy) => switch (rot) {
-        90 => uy,
-        180 => sw - 1 - ux,
-        270 => sw - 1 - uy,
-        _ => ux,
-      };
+    90 => uy,
+    180 => sw - 1 - ux,
+    270 => sw - 1 - uy,
+    _ => ux,
+  };
   int sensorY(int ux, int uy) => switch (rot) {
-        90 => sh - 1 - ux,
-        180 => sh - 1 - uy,
-        270 => ux,
-        _ => uy,
-      };
+    90 => sh - 1 - ux,
+    180 => sh - 1 - uy,
+    270 => ux,
+    _ => uy,
+  };
 
   final cropRight = lb.crop.left + lb.crop.width;
   final cropBottom = lb.crop.top + lb.crop.height;

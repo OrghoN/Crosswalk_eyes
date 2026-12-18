@@ -33,7 +33,8 @@ class YoloBox {
   }
 
   @override
-  String toString() => 'YoloBox($cls, ${score.toStringAsFixed(3)}, '
+  String toString() =>
+      'YoloBox($cls, ${score.toStringAsFixed(3)}, '
       '${x1.round()}, ${y1.round()}, ${x2.round()}, ${y2.round()})';
 }
 
@@ -59,8 +60,10 @@ List<YoloBox> decodeYolo(
 }) {
   final rows = 4 + classes;
   if (output.length % rows != 0) {
-    throw ArgumentError('Output length ${output.length} is not a multiple '
-        'of $rows');
+    throw ArgumentError(
+      'Output length ${output.length} is not a multiple '
+      'of $rows',
+    );
   }
   final n = output.length ~/ rows;
   final k = normalized ? inputSize : 1.0;
@@ -81,14 +84,16 @@ List<YoloBox> decodeYolo(
     final cy = output[n + i] * k;
     final w = output[2 * n + i] * k;
     final h = output[3 * n + i] * k;
-    candidates.add(YoloBox(
-      SignalClass.values[best],
-      bestScore,
-      cx - w / 2,
-      cy - h / 2,
-      cx + w / 2,
-      cy + h / 2,
-    ));
+    candidates.add(
+      YoloBox(
+        SignalClass.values[best],
+        bestScore,
+        cx - w / 2,
+        cy - h / 2,
+        cx + w / 2,
+        cy + h / 2,
+      ),
+    );
   }
   candidates.sort((a, b) => b.score.compareTo(a.score));
 

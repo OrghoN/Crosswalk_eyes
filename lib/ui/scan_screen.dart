@@ -84,8 +84,9 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    widget.feedback.screenReaderOn = MediaQuery.of(context)
-        .accessibleNavigation;
+    widget.feedback.screenReaderOn = MediaQuery.of(
+      context,
+    ).accessibleNavigation;
   }
 
   @override
@@ -399,8 +400,9 @@ class _Banner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Text(
         _text,
-        style: Theme.of(context).textTheme.titleMedium
-            ?.copyWith(color: Colors.white),
+        style: Theme.of(
+          context,
+        ).textTheme.titleMedium?.copyWith(color: Colors.white),
       ),
     );
   }
